@@ -58,6 +58,8 @@
 
 /* Light theme variables */
 html[data-theme='light'] {
+	/* Browser-drawn UI (scrollbars, form controls) follows the site theme. */
+	color-scheme: light;
 	--bg-color: #faf8f3;
 	--text-color: #2d2a26;
 	--header-bg: #faf8f3;
@@ -94,6 +96,7 @@ html[data-theme='light'] {
 
 /* Dark theme variables */
 html[data-theme='dark'] {
+	color-scheme: dark;
 	--bg-color: #151515;
 	--text-color: #fff;
 	--header-bg: #151515;

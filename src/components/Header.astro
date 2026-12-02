@@ -16,13 +16,17 @@ import { SITE_TITLE } from '../consts';
             </a>
         </div>
 
-        <button class="hamburger" aria-label="Menu" id="hamburger-menu">
+        <button class="hamburger" aria-label="Menu" id="hamburger-menu" aria-expanded="false" aria-controls="nav-links">
             <span class="hamburger-line"></span>
             <span class="hamburger-line"></span>
             <span class="hamburger-line"></span>
         </button>
 
-        <div class="nav-links" id="nav-links" aria-hidden="true">
+        <!-- No aria-hidden or tabindex here. On desktop these links are always
+             on screen; on mobile the CSS hides the closed menu with
+             `visibility: hidden`, which removes it from the tab order and the
+             accessibility tree. Hiding it in JS hid it on desktop too. -->
+        <div class="nav-links" id="nav-links">
             <div class="internal-links">
                <HeaderLink href="/">Home</HeaderLink>
                 <HeaderLink href="/blog">Blog</HeaderLink>
@@ -261,17 +265,22 @@ import { SITE_TITLE } from '../consts';
             max-height: 0;
             overflow: hidden;
             opacity: 0;
-            pointer-events: none;
+            /* Closed: hidden from mouse, keyboard and screen readers alike.
+               The 0.3s delay keeps it visible until the close animation ends. */
+            visibility: hidden;
             transition: max-height 0.3s cubic-bezier(0.34, 1.56, 0.64, 1),
                         opacity 0.2s ease,
-                        padding 0.3s cubic-bezier(0.34, 1.56, 0.64, 1);
+                        padding 0.3s cubic-bezier(0.34, 1.56, 0.64, 1),
+                        visibility 0s linear 0.3s;
         }
 
         .nav-links.active {
             max-height: 700px;
             opacity: 1;
             padding: 1rem;
-            pointer-events: auto;
+            /* Opening: become visible immediately (no delay). */
+            visibility: visible;
+            transition-delay: 0s;
         }
 
         .internal-links {
@@ -358,17 +367,8 @@ function setupMenu() {
        return; // Avoid re-attaching
     }
 
-    // Helper function to update focusable elements
-    const updateFocusableElements = (isMenuOpen) => {
-        const focusableElements = navLinks.querySelectorAll('a, button');
-        focusableElements.forEach(element => {
-            if (isMenuOpen) {
-                element.removeAttribute('tabindex');
-            } else {
-                element.setAttribute('tabindex', '-1');
-            }
-        });
-    };
+    // Visibility (and so focusability) of the menu is handled in CSS by the
+    // `.active` class; JS only flips the class and the button's aria-expanded.
 
     // --- Event Handlers ---
     const toggleMenu = (e) => {
@@ -376,11 +376,7 @@ function setupMenu() {
         const isExpanded = navLinks.classList.contains('active');
         navLinks.classList.toggle('active');
         hamburger.classList.toggle('active');
-        
-        // Update ARIA attributes and focusable elements
-        hamburger.setAttribute('aria-expanded', !isExpanded);
-        navLinks.setAttribute('aria-hidden', isExpanded);
-        updateFocusableElements(!isExpanded);
+        hamburger.setAttribute('aria-expanded', String(!isExpanded));
     };
 
     handleOutsideClick = (e) => {
@@ -389,20 +385,14 @@ function setupMenu() {
         if (target instanceof Node && !navLinks.contains(target) && !hamburger.contains(target)) {
             navLinks.classList.remove('active');
             hamburger.classList.remove('active');
-            // Update ARIA attributes when menu closes
             hamburger.setAttribute('aria-expanded', 'false');
-            navLinks.setAttribute('aria-hidden', 'true');
-            updateFocusableElements(false);
         }
     };
 
     handleNavLinkClick = () => {
         navLinks.classList.remove('active');
         hamburger.classList.remove('active');
-        // Update ARIA attributes when menu closes
         hamburger.setAttribute('aria-expanded', 'false');
-        navLinks.setAttribute('aria-hidden', 'true');
-        updateFocusableElements(false);
     };
 
     // --- Attach Listeners ---
@@ -416,9 +406,6 @@ function setupMenu() {
 
     // Mark as attached
     hamburger.dataset.menuListenerAttached = 'true';
-    
-    // Initially set focusable elements as non-focusable when menu is hidden
-    updateFocusableElements(false);
 
     // --- Cleanup Function (Optional but recommended without cloneNode) ---
     // Store handlers on the element for easier removal if needed

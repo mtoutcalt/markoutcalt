@@ -62,23 +62,48 @@ test.describe('Accessibility Tests', () => {
     
     // Check ARIA attributes
     await expect(hamburgerButton).toHaveAttribute('aria-label', 'Menu');
-    
+    await expect(hamburgerButton).toHaveAttribute('aria-expanded', 'false');
+
+    // Closed: the links are hidden (visibility: hidden), so they are out of
+    // the tab order and the accessibility tree.
+    const blogLink = page.locator('#nav-links a[href="/blog"]');
+    await expect(blogLink).toBeHidden();
+
     // Open the menu
     await hamburgerButton.click();
-    
-    // Check that menu is expanded
+
+    // Check that menu is expanded and its links are reachable
     await expect(hamburgerButton).toHaveAttribute('aria-expanded', 'true');
-    
-    // Check that nav links are visible
-    const navLinks = page.locator('#nav-links');
-    await expect(navLinks).toHaveAttribute('aria-hidden', 'false');
-    
+    await expect(blogLink).toBeVisible();
+
+    // Use a real Tab press, not element.focus(): focus() works even on
+    // tabindex="-1" elements, which is how the old bug slipped past.
+    await hamburgerButton.focus();
+    await page.keyboard.press('Tab');
+    await expect(page.locator('#nav-links a[href="/"]')).toBeFocused();
+
     // Run accessibility scan with mobile menu open
     const accessibilityScanResults = await new AxeBuilder({ page })
       .withTags(['wcag2a', 'wcag2aa', 'wcag21aa'])
       .analyze();
     
     expect(accessibilityScanResults.violations).toEqual([]);
+  });
+
+  test('desktop nav links are reachable by keyboard and screen readers', async ({ page }) => {
+    // Regression: the nav used to ship aria-hidden="true" with tabindex="-1"
+    // on every link — meant for the closed mobile menu, but applied on desktop
+    // too, where the links are always on screen.
+    await page.setViewportSize({ width: 1280, height: 800 });
+    await page.goto('/');
+
+    const nav = page.getByRole('navigation', { name: 'Main navigation' });
+    await expect(nav.getByRole('link', { name: 'Blog' })).toBeVisible();
+
+    // Tab from the site title should land on a nav link, not skip past them.
+    await page.locator('.site-title a').focus();
+    await page.keyboard.press('Tab');
+    await expect(page.locator('#nav-links a[href="/"]')).toBeFocused();
   });
 
   test('focus management should work correctly', async ({ page }) => {

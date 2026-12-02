@@ -1,6 +1,20 @@
-<div class="progress-bar-container">
-    <div class="progress-bar" role="progressbar" aria-valuenow="0" aria-valuemin="0" aria-valuemax="100"></div>
-</div>
+---
+// Reading-progress bar for blog posts.
+//
+// Driven by a CSS scroll-driven animation (`animation-timeline: scroll()`), so
+// it runs off the main thread and needs no JavaScript. The inline script below
+// is only a fallback for browsers without scroll timelines.
+//
+// /links uses the BlogPost layout but is a list, not an article, so the bar is
+// left out at build time (this used to be a runtime `display: none`).
+const isLinksPage = Astro.url.pathname.replace(/\/$/, '') === '/links';
+---
+
+{!isLinksPage && (
+    <div class="progress-bar-container" aria-hidden="true">
+        <div class="progress-bar"></div>
+    </div>
+)}
 
 <style>
 .progress-bar-container {
@@ -11,8 +25,6 @@
     height: 3px;
     background-color: rgba(0, 0, 0, 0.1);
     z-index: 10000;
-    transition: all 0.3s ease;
-    view-transition-name: none;
 }
 
 html[data-theme="dark"] .progress-bar-container {
@@ -29,68 +41,51 @@ html[data-theme="light"] .progress-bar-container {
     background: linear-gradient(90deg, var(--color-theme-1), var(--color-theme-2));
     transform: scaleX(0);
     transform-origin: left;
-    transition: transform 0.1s ease-out;
-    will-change: transform;
 }
 
-.progress-bar-container.hidden {
-    opacity: 0;
+@keyframes reading-progress-grow {
+    from { transform: scaleX(0); }
+    to   { transform: scaleX(1); }
+}
+
+@supports (animation-timeline: scroll()) {
+    .progress-bar {
+        animation: reading-progress-grow linear both;
+    }
+
+    /* Deliberately a separate rule. In one rule, the build's CSS minifier
+       folds this into the `animation` shorthand above, which may not contain a
+       timeline, so browsers drop the whole declaration and the bar never moves.
+       The extra class also keeps it winning over the shorthand's reset.
+       tests/progress-bar.spec.js catches a regression. */
+    .progress-bar-container .progress-bar {
+        animation-timeline: scroll(root block);
+    }
 }
 </style>
 
 <script is:inline>
-    function initProgressBar() {
-        const progressBar = document.querySelector('.progress-bar');
-        const progressContainer = document.querySelector('.progress-bar-container');
-        
-        if (!progressBar || !progressContainer) {
-            setTimeout(initProgressBar, 100);
-            return;
-        }
-
-        // Hide progress bar on links page
-        if (window.location.pathname === '/links' || window.location.pathname === '/links/') {
-            progressContainer.style.display = 'none';
-            return;
-        }
+    // Fallback for browsers without scroll-driven animations. Runs right after
+    // the markup above, so the element already exists.
+    (() => {
+        if (CSS.supports('animation-timeline', 'scroll()')) return;
+        const bar = document.querySelector('.progress-bar');
+        if (!bar) return;
 
         let ticking = false;
-
-        function updateProgress() {
-            const scrolled = window.scrollY;
-            const articleHeight = document.body.scrollHeight;
-            const viewportHeight = window.innerHeight;
-            const scrollableHeight = articleHeight - viewportHeight;
-
-            if (scrollableHeight <= 0) {
-                progressBar.style.transform = 'scaleX(0)';
-                return;
-            }
-
-            const progress = Math.min(Math.max((scrolled / scrollableHeight) * 100, 0), 100);
-            const scaleValue = progress / 100;
-
-            progressBar.setAttribute('aria-valuenow', Math.round(progress).toString());
-            progressBar.style.transform = `scaleX(${scaleValue})`;
-
+        const update = () => {
+            const scrollable = document.documentElement.scrollHeight - window.innerHeight;
+            const progress = scrollable > 0 ? Math.min(Math.max(window.scrollY / scrollable, 0), 1) : 0;
+            bar.style.transform = `scaleX(${progress})`;
             ticking = false;
-        }
+        };
 
-        function requestTick() {
+        window.addEventListener('scroll', () => {
             if (!ticking) {
-                requestAnimationFrame(updateProgress);
                 ticking = true;
+                requestAnimationFrame(update);
             }
-        }
-
-        window.addEventListener('scroll', requestTick, { passive: true });
-        updateProgress();
-    }
-
-    // Initialize on page load
-    if (document.readyState === 'loading') {
-        document.addEventListener('DOMContentLoaded', initProgressBar);
-    } else {
-        initProgressBar();
-    }
+        }, { passive: true });
+        update();
+    })();
 </script>

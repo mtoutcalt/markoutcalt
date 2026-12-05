@@ -126,6 +126,8 @@ https://is-agentic.com/scan/markoutcalt.com
 
 This theme is based on the [Bear Blog](https://github.com/HermanMartinus/bearblog/) template, customized and extended with additional features.
 
+UI click sounds (theme toggle, kudos button, footer quote refresh, homepage LinkedIn/Resume buttons) come from Josh Comeau's [button-sounds](https://github.com/joshwcomeau/button-sounds) (MIT). Browse and audition every sound in the [Sound Playground](https://buttons.joshwcomeau.com). The site self-hosts only the MP3s it uses, in `public/sounds/`; which button plays which sound is set in `src/lib/button-sounds.ts`. Visitors can mute them with the speaker button in the header.
+
 ```sh
 # Site was initially created with:
 npm create astro@latest -- --template blog

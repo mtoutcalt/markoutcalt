@@ -23,6 +23,7 @@ Sticky top nav with logo, nav links, social icons, mobile hamburger, and theme t
 **Key behavior:**
 - Hamburger menu uses `dataset.menuListenerAttached` flag to prevent duplicate listener attachment across page navigations.
 - Theme toggle reads/writes `document.documentElement.dataset.theme` and persists to `localStorage`.
+- Sound toggle (`#sound-toggle`, next to the theme toggle) mutes/unmutes UI click sounds. State is `localStorage['sounds-muted']`, mirrored to `html[data-sounds]` by `BaseHead.astro` before paint so the icon doesn't flash. The header also loads `src/lib/button-sounds.ts`, which plays sounds site-wide by event delegation for the selectors in its `RULES` (theme toggle, `.tinylytics_kudos`, `#refreshQuote`, homepage `.contact-links a`). Audio is self-hosted in `public/sounds/` and fetched only on first hover/focus of a target.
 - Header shrinks on scroll via `.shrink` class (handled in `header-animation.css`).
 - Mobile breakpoint: `max-width: 720px`.
 

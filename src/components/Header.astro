@@ -63,6 +63,26 @@ import { SITE_TITLE } from '../consts';
 
             {/* --- START: Vanilla Theme Toggle HTML --- */}
             <div class="theme-toggle-wrapper">
+                {/* Sound effects on/off. Icons swap on html[data-sounds], which
+                    BaseHead sets before paint; aria-pressed is set by JS. */}
+                <button
+                    id="sound-toggle"
+                    class="sound-toggle"
+                    type="button"
+                    aria-pressed="true"
+                    aria-label="Sound effects"
+                    title="Sound effects"
+                >
+                    <svg class="sound-on-icon" xmlns="http://www.w3.org/2000/svg" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon>
+                        <path d="M19.07 4.93a10 10 0 0 1 0 14.14M15.54 8.46a5 5 0 0 1 0 7.07"></path>
+                    </svg>
+                    <svg class="sound-off-icon" xmlns="http://www.w3.org/2000/svg" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon>
+                        <line x1="23" y1="9" x2="17" y2="15"></line>
+                        <line x1="17" y1="9" x2="23" y2="15"></line>
+                    </svg>
+                </button>
                 <button
                     id="vanilla-theme-toggle" {/* ID for JS hook */}
                     class="theme-toggle-switch"
@@ -245,6 +265,51 @@ import { SITE_TITLE } from '../consts';
         }
     }
 
+
+    .theme-toggle-wrapper {
+        gap: 0.75rem;
+    }
+
+    .sound-toggle {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        padding: 4px;
+        background: transparent;
+        border: none;
+        border-radius: 6px;
+        color: var(--nav-link);
+        cursor: pointer;
+        transition: transform 0.1s cubic-bezier(0.34, 1.56, 0.64, 1), color 0.2s ease;
+    }
+
+    .sound-toggle:hover {
+        color: var(--color-theme-1);
+    }
+
+    .sound-toggle:active {
+        transform: scale(0.92);
+    }
+
+    .sound-toggle:focus-visible {
+        outline: 2px solid var(--color-theme-1);
+        outline-offset: 2px;
+    }
+
+    .sound-off-icon,
+    :global(html[data-sounds="off"]) .sound-on-icon {
+        display: none;
+    }
+
+    :global(html[data-sounds="off"]) .sound-off-icon {
+        display: block;
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+        .sound-toggle {
+            transition: none;
+        }
+    }
 
     @media (max-width: 720px) {
         .hamburger {
@@ -453,4 +518,11 @@ if (document.readyState === 'loading') {
     runPageScripts();
 }
 
+</script>
+
+<script>
+    // Bundled (not inline) so it can import from npm. Module scripts run once
+    // the DOM is parsed.
+    import { initButtonSounds } from '../lib/button-sounds';
+    initButtonSounds();
 </script>

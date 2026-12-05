@@ -24,6 +24,7 @@
     "@astrojs/sitemap": "^3.7.3",
     "@astrojs/vercel": "^11.0.10",
     "astro": "^7.2.1",
+    "button-sounds": "^1.0.2",
     "turndown": "^7.2.4"
   },
   "engines": {

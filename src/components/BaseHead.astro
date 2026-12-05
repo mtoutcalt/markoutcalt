@@ -35,6 +35,15 @@ const pageTitle = title.includes(SITE_TITLE) ? title : `${title} | ${SITE_TITLE}
   
   // Apply theme immediately
   setTheme();
+
+  // Same idea for the header's sound-effects toggle, so a muted visitor
+  // never sees the "sound on" icon flash. See src/lib/button-sounds.ts.
+  try {
+    document.documentElement.dataset.sounds =
+      localStorage.getItem('sounds-muted') === 'true' ? 'off' : 'on';
+  } catch (e) {
+    document.documentElement.dataset.sounds = 'on';
+  }
 </script>
 
 <!-- Global Metadata -->

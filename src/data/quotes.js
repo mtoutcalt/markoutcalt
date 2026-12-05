@@ -832,6 +832,11 @@ Of course, I try to improve every day. If there's a better outfit, I want to wea
     text: `Predicting the future’s impossible. You work hard because it increases the odds. But there’s no guarantee; much is dependent on what cards happen to get dealt. I have always believed in playing as many hands as possible, as intelligently as I can, and taking the best of what comes my way. Every significant advance I or my company has ever made has been evolutionary rather than revolutionary: small earned steps—not big lucky hits.`,
     author: 'Michael Bloomberg'
   },
+  {
+    id: 159,
+    text: `If everything around seems dark, look again, you may be the light.`,
+    author: 'Rumi'
+  },
 ];
 
 
